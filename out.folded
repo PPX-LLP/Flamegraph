@@ -1,0 +1,12 @@
+picnorm;__libc_start_call_main;main;imageSmoothing 20857507333
+picnorm;__libc_start_call_main;main;imageSmoothing;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 4215
+picnorm;__libc_start_call_main;main;imageSmoothing;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 101659498
+picnorm;__libc_start_call_main;main;imageSmoothing;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 51451508
+picnorm;__libc_start_call_main;main;imageSmoothing;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 51444650
+picnorm;__libc_start_call_main;main;imageSmoothing;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 51379383
+picnorm;__libc_start_call_main;main;imageSmoothing;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 96
+picnorm;__libc_start_call_main;main;imageSmoothing_CPUoptimize 11100871066
+picnorm;__libc_start_call_main;main;imageSmoothing_CacheOptimize 11153726445
+picnorm;__libc_start_call_main;main;imageSmoothing_CacheOptimize;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 51366806
+picnorm;__libc_start_call_main;main;imageSmoothing_NormalOptimize 11569510374
+picnorm;__libc_start_call_main;main;imageSmoothing_NormalOptimize;[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown];[unknown] 51296789

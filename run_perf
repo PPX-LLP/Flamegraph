@@ -1,0 +1,135 @@
+#!/bin/bash
+
+# # 确保脚本以正确方式运行
+# if [ "$#" -ne 0 ]; then
+#     echo "用法: ./run_perf"
+#     echo "注意: 此脚本不需要额外参数"
+#     exit 1
+# fi
+
+# # 1. 启动目标程序（后台运行）
+# echo "启动 picnorm 程序..."
+# ./picnorm > /dev/null 2>&1 &
+# TARGET_PID=$!
+# echo "目标程序已启动，PID: $TARGET_PID"
+
+# # 等待程序完全初始化（根据实际情况调整）
+# #sleep 1
+
+# # 2. 验证进程是否存在
+# #if ! ps -p $TARGET_PID > /dev/null; then
+#   #  echo "错误: 无法启动 picnorm 或进程已终止"
+#  #   exit 1
+# #fi
+
+# # 3. 使用perf记录性能数据
+# echo "开始性能采样 (持续15秒)..."
+# perf record -F 99 -p $TARGET_PID -g -- sleep 20
+# echo "性能采样完成"
+
+# # 4. 转换perf数据
+# echo "处理性能数据..."
+# perf script > out.perf
+
+# # 5. 生成折叠数据
+# echo "生成折叠数据..."
+# ./FlameGraph/stackcollapse-perf.pl out.perf > out.folded
+
+# # 6. 生成火焰图
+# echo "生成火焰图..."
+# ./FlameGraph/flamegraph.pl out.folded > perf1.svg
+
+# echo "----------------------------------------"
+# echo "性能分析完成! 火焰图已保存为: perf1.svg"
+
+# # 清理目标进程（可选）
+# read -p "是否终止目标进程? (y/n) " choice
+# case "$choice" in
+#   y|Y) kill $TARGET_PID && echo "进程 $TARGET_PID 已终止";;
+#   *) echo "目标进程仍在运行 (PID: $TARGET_PID)";;
+# esac
+
+# 确保脚本以正确方式运行
+if [ "$#" -ne 1 ]; then
+    echo "用法: $0 <可执行文件路径>"
+    echo "示例: $0 ./myapp"
+    exit 1
+fi
+
+TARGET_BIN="$1"
+
+# 验证目标文件是否存在且可执行
+if [ ! -f "$TARGET_BIN" ]; then
+    echo "错误: 文件 '$TARGET_BIN' 不存在"
+    exit 1
+fi
+
+if [ ! -x "$TARGET_BIN" ]; then
+    echo "错误: 文件 '$TARGET_BIN' 不可执行"
+    exit 1
+fi
+
+# 获取程序名称（用于火焰图命名）
+APP_NAME=$(basename "$TARGET_BIN")
+TIMESTAMP=$(date +%Y%m%d_%H%M%S)
+FLAME_OUT="${APP_NAME}_${TIMESTAMP}.svg"
+
+# 清理函数：终止目标进程和临时文件
+cleanup() {
+    # 清理进程
+    if [ -n "$TARGET_PID" ] && ps -p $TARGET_PID > /dev/null; then
+        kill $TARGET_PID 2>/dev/null
+        echo "已终止进程: $TARGET_PID"
+    fi
+    
+    # 清理临时文件
+    rm -f out.perf out.folded
+    echo "已清理临时文件"
+}
+trap cleanup EXIT
+
+# 1. 启动目标程序（后台运行）
+echo "启动程序: '$TARGET_BIN'..."
+"$TARGET_BIN" > /dev/null 2>&1 &
+TARGET_PID=$!
+echo "目标程序已启动，PID: $TARGET_PID"
+
+
+# # 2. 验证进程是否存在
+# if ! ps -p $TARGET_PID > /dev/null; then
+#     echo "错误: 无法启动 '$TARGET_BIN' 或进程已终止"
+#     exit 1
+# fi
+
+# 3. 使用perf记录性能数据
+echo "开始性能采样 (持续20秒)..."
+perf record -F 99 -p $TARGET_PID -g -- sleep 20
+echo "性能采样完成"
+
+# 4. 转换perf数据
+echo "处理性能数据..."
+perf script > out.perf
+
+# 5. 生成折叠数据
+echo "生成折叠数据..."
+./FlameGraph/stackcollapse-perf.pl out.perf > out.folded
+
+# 6. 生成火焰图
+echo "生成火焰图..."
+./FlameGraph/flamegraph.pl out.folded > "$FLAME_OUT"
+
+echo "----------------------------------------"
+echo "性能分析完成! 火焰图已保存为: $FLAME_OUT"
+
+# 清理目标进程（可选）
+read -p "是否终止目标进程? (y/n) " choice
+case "$choice" in
+  y|Y) 
+    # 在cleanup函数中处理
+    ;;
+  *) 
+    trap - EXIT  # 取消自动清理
+    echo "目标进程仍在运行 (PID: $TARGET_PID)"
+    ;;
+esac
+
